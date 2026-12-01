@@ -143,6 +143,32 @@ const CONFIG = {
   CAROUSEL_INTERVAL_DAYS: Number(process.env.CAROUSEL_INTERVAL_DAYS) || 2,
   CAROUSEL_INTERVAL_HOURS: Math.max(1, Number(process.env.CAROUSEL_INTERVAL_HOURS) || 40),
 
+  // ============================================================
+  // WearKora Instagram Graph API (Content Publishing)
+  // Secrets stay in env / .env — never commit real tokens.
+  // ============================================================
+  META_ACCESS_TOKEN: process.env.META_ACCESS_TOKEN || process.env.IG_ACCESS_TOKEN || "",
+  IG_USER_ID: process.env.IG_USER_ID || process.env.INSTAGRAM_BUSINESS_ACCOUNT_ID || "",
+  META_GRAPH_API_VERSION: process.env.META_GRAPH_API_VERSION || "v22.0",
+  META_GRAPH_HOST: process.env.META_GRAPH_HOST || "graph.facebook.com",
+  META_RUPLOAD_HOST: process.env.META_RUPLOAD_HOST || "rupload.facebook.com",
+  IG_MEDIA_ROOT: process.env.IG_MEDIA_ROOT || path.resolve(ROOT_DIR, "media"),
+  IG_CONTENT_DIR: process.env.IG_CONTENT_DIR || path.resolve(ROOT_DIR, "media", "content"),
+  IG_WORN_DIR: process.env.IG_WORN_DIR || path.resolve(ROOT_DIR, "media", "worn"),
+  IG_VIDEO_DIR: process.env.IG_VIDEO_DIR || path.resolve(ROOT_DIR, "media", "video"),
+  IG_PREPARED_MEDIA_DIR: process.env.IG_PREPARED_MEDIA_DIR || path.resolve(ROOT_DIR, "media", "prepared"),
+  // Public base URL Meta can fetch, mapping onto files under IG_MEDIA_ROOT
+  IG_MEDIA_PUBLIC_BASE_URL: (process.env.IG_MEDIA_PUBLIC_BASE_URL || "").replace(/\/$/, ""),
+  IG_FORCE_REELS_VERTICAL: process.env.IG_FORCE_REELS_VERTICAL === "true",
+  IG_CONTAINER_POLL_MS: Math.max(2000, Number(process.env.IG_CONTAINER_POLL_MS) || 15000),
+  IG_CONTAINER_POLL_MAX: Math.max(1, Number(process.env.IG_CONTAINER_POLL_MAX) || 20),
+
+  // Optional Grok / xAI captions for WearKora posts
+  XAI_API_KEY: process.env.XAI_API_KEY || "",
+  XAI_BASE_URL: process.env.XAI_BASE_URL || "https://api.x.ai/v1",
+  XAI_MODEL: process.env.XAI_MODEL || "grok-2-latest",
+  XAI_TIMEOUT_MS: Math.max(1000, Number(process.env.XAI_TIMEOUT_MS) || 60000),
+
   // Dynamic reference to knowledge engine
   get knowledge() {
     return require("../src/knowledge/knowledge-engine");

@@ -1,0 +1,25 @@
+{
+  "brand": "Wear Kora",
+  "shortName": "WearKora",
+  "domain": "wearkora.in",
+  "website": "https://wearkora.in",
+  "tagline": "Oversized fits and everyday essentials.",
+  "instagramHandle": "",
+  "contentPillars": [
+    "product_drop",
+    "worn_fit",
+    "fabric_detail",
+    "lifestyle",
+    "reel_motion"
+  ],
+  "defaultHashtags": [
+    "#WearKora",
+    "#OversizedTee",
+    "#Streetwear"
+  ],
+  "mediaKinds": {
+    "content": "Catalog / campaign stills for feed posts",
+    "worn": "On-body / fit photos preferred for carousels",
+    "video": "Reel / motion assets (MP4 H.264 + AAC)"
+  }
+}

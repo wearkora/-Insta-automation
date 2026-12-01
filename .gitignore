@@ -29,6 +29,17 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# WearKora IG working media (keep folder placeholders only)
+media/prepared/*
+!media/prepared/.gitkeep
+media/content/*
+!media/content/.gitkeep
+media/worn/*
+!media/worn/.gitkeep
+media/video/*
+!media/video/.gitkeep
+!media/README.md
+
 # Backups & Temporary Files
 backups/
 release/

@@ -435,6 +435,21 @@ You are acting as an autonomous text classifier and lead reasoning specialist. D
 
         if (provider === "antigravity" || provider === "gemini") {
           return await this.callAntigravity(prompt, timeoutMs);
+        } else if ((provider === "grok" || provider === "xai") && (CONFIG.XAI_API_KEY || process.env.XAI_API_KEY)) {
+          // Route Grok through OpenAI-compatible client pointed at xAI
+          const prevKey = CONFIG.OPENAI_API_KEY;
+          const prevBase = CONFIG.OPENAI_BASE_URL;
+          const prevModel = CONFIG.OPENAI_MODEL;
+          CONFIG.OPENAI_API_KEY = CONFIG.XAI_API_KEY || process.env.XAI_API_KEY;
+          CONFIG.OPENAI_BASE_URL = CONFIG.XAI_BASE_URL || "https://api.x.ai/v1";
+          CONFIG.OPENAI_MODEL = CONFIG.XAI_MODEL || "grok-2-latest";
+          try {
+            return await this.callOpenAiCompatible(prompt, timeoutMs);
+          } finally {
+            CONFIG.OPENAI_API_KEY = prevKey;
+            CONFIG.OPENAI_BASE_URL = prevBase;
+            CONFIG.OPENAI_MODEL = prevModel;
+          }
         } else if ((provider === "openai" || provider === "freebuff" || provider === "deepseek" || provider === "custom") && isOpenAiUsable) {
           try {
             return await this.callOpenAiCompatible(prompt, timeoutMs);

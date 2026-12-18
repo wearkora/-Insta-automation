@@ -18,6 +18,13 @@
       "startUrl": "https://www.linkedin.com/feed/",
       "browserPageMethod": "getLinkedInPage",
       "enabled": true
+    },
+    "instagram": {
+      "origin": "https://www.instagram.com",
+      "startUrl": "https://www.instagram.com/",
+      "browserPageMethod": "getInstagramPage",
+      "publishMode": "graph_api",
+      "enabled": true
     }
   }
 }

@@ -1,4 +1,5 @@
 /**
+ * Retired browser feed scraper. instagram-agent.js reads own media from the Graph API.
  * src/platforms/instagram/instagram-feed.js
  * Instagram post scanner and lead extractor.
  * Connects to authenticated Instagram session via CDP.

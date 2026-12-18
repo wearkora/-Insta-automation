@@ -8,6 +8,7 @@
 const CONFIG = require("../../config");
 const logger = require("../logging/logger");
 const { callAntigravityCli } = require("./antigravity-cli-runtime");
+const { createXaiResponse } = require("./xai-responses");
 
 /**
  * In-memory asynchronous queue and concurrency worker for AI reasoning calls.
@@ -413,6 +414,32 @@ You are acting as an autonomous text classifier and lead reasoning specialist. D
     } finally { clearTimeout(timer); }
   }
 
+  /**
+   * xAI Responses API. Failures stay on xAI. There is no Antigravity fallback.
+   */
+  async callXaiResponses(prompt, timeoutMs) {
+    if (!CONFIG.XAI_API_KEY) {
+      const error = new Error("XAI_API_KEY is not configured. A Cursor Grok subscription does not provide xAI API access.");
+      error.code = "XAI_KEY_MISSING";
+      throw error;
+    }
+    const result = await createXaiResponse({
+      apiKey: CONFIG.XAI_API_KEY,
+      baseUrl: CONFIG.XAI_BASE_URL,
+      model: CONFIG.XAI_MODEL,
+      input: prompt,
+      timeoutMs,
+      maxRetries: CONFIG.XAI_MAX_RETRIES,
+      store: CONFIG.XAI_STORE === true
+    });
+    logger.info("xAI Responses API usage", {
+      model: result.model,
+      responseId: result.id,
+      ...result.usage
+    });
+    return this.cleanAndParseJson(result.text);
+  }
+
   async executeAiCall(prompt, options = {}) {
     const provider = (CONFIG.AI_PROVIDER || "antigravity").toLowerCase();
     const baseRetries = options.retries !== undefined
@@ -433,7 +460,9 @@ You are acting as an autonomous text classifier and lead reasoning specialist. D
         const now = Date.now();
         const isOpenAiUsable = !this._openAiDisabledUntil || now >= this._openAiDisabledUntil;
 
-        if (provider === "antigravity" || provider === "gemini") {
+        if (provider === "xai" || provider === "grok") {
+          return await this.callXaiResponses(prompt, timeoutMs);
+        } else if (provider === "antigravity" || provider === "gemini") {
           return await this.callAntigravity(prompt, timeoutMs);
         } else if ((provider === "openai" || provider === "freebuff" || provider === "deepseek" || provider === "custom") && isOpenAiUsable) {
           try {

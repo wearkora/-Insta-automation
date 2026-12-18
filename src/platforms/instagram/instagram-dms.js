@@ -1,4 +1,5 @@
 /**
+ * Retired browser inbox scraper. Messaging stays disabled in instagram-agent.js.
  * src/platforms/instagram/instagram-dms.js
  * Instagram Direct Message (DM) monitoring and conversation extraction.
  * Connects to instagram.com/direct/inbox/.

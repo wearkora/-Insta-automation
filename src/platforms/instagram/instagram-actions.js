@@ -1,4 +1,5 @@
 /**
+ * Retired browser interaction module. instagram-agent.js does not post through the page.
  * src/platforms/instagram/instagram-actions.js
  * Instagram comment and DM engagement actions.
  * Strictly enforces DRY_RUN=true, APPROVAL_MODE=true, and rate limits.

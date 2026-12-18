@@ -10,12 +10,54 @@ const path = require("path");
 const ROOT_DIR = path.resolve(__dirname, "..");
 
 // Environment loader without external dependencies
+const CRITICAL_ENV_KEYS = [
+  "META_APP_ID",
+  "META_APP_SECRET",
+  "INSTAGRAM_ACCESS_TOKEN",
+  "INSTAGRAM_BUSINESS_ACCOUNT_ID",
+  "INSTAGRAM_USERNAME",
+  "FACEBOOK_PAGE_ID",
+  "META_GRAPH_API_VERSION",
+  "PUBLISH_ENABLED",
+  "COMMENTS_WRITE_ENABLED",
+  "MESSAGING_ENABLED",
+  "XAI_API_KEY"
+];
+
+function findDuplicateEnvKeys(content, keys = CRITICAL_ENV_KEYS) {
+  const watched = new Set(keys);
+  const counts = new Map();
+  for (const line of String(content || "").split(/\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const eqIdx = trimmed.indexOf("=");
+    if (eqIdx <= 0) continue;
+    const name = trimmed.slice(0, eqIdx).trim();
+    if (!watched.has(name)) continue;
+    counts.set(name, (counts.get(name) || 0) + 1);
+  }
+  return [...counts.entries()]
+    .filter(([, count]) => count > 1)
+    .map(([name, count]) => ({ name, count }));
+}
+
+function duplicateEnvironmentKeys() {
+  const envPath = path.resolve(ROOT_DIR, ".env");
+  if (!fs.existsSync(envPath)) return [];
+  try {
+    return findDuplicateEnvKeys(fs.readFileSync(envPath, "utf8"));
+  } catch (_) {
+    return [];
+  }
+}
+
 function loadEnvFile() {
   const envPath = path.resolve(ROOT_DIR, ".env");
   if (fs.existsSync(envPath)) {
     try {
       const content = fs.readFileSync(envPath, "utf8");
       const lines = content.split("\n");
+      const setFromFile = new Set();
       for (const line of lines) {
         const trimmed = line.trim();
         if (!trimmed || trimmed.startsWith("#")) continue;
@@ -26,8 +68,11 @@ function loadEnvFile() {
           if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
             val = val.slice(1, -1);
           }
-          if (process.env[key] === undefined) {
+          // A value already present in the process environment stays.
+          // A later assignment in this file replaces an earlier one from this file.
+          if (process.env[key] === undefined || setFromFile.has(key)) {
             process.env[key] = val;
+            setFromFile.add(key);
           }
         }
       }
@@ -69,6 +114,33 @@ const CONFIG = {
   OPENAI_MAX_RETRIES: Math.max(0, Number(process.env.OPENAI_MAX_RETRIES) || 2),
   OPENAI_TEMPERATURE: Number.isFinite(Number(process.env.OPENAI_TEMPERATURE)) ? Number(process.env.OPENAI_TEMPERATURE) : 0.2,
   OPENAI_MAX_TOKENS: Math.max(256, Number(process.env.OPENAI_MAX_TOKENS) || 4096),
+
+  // xAI Responses API. Optional. A Cursor Grok subscription is not an API credential.
+  // Latest public model name as of 2026-11-10: grok-4.7. Override with XAI_MODEL.
+  XAI_API_KEY: process.env.XAI_API_KEY || "",
+  XAI_MODEL: process.env.XAI_MODEL || "grok-4.7",
+  XAI_BASE_URL: (process.env.XAI_BASE_URL || "https://api.x.ai/v1").replace(/\/+$/, ""),
+  XAI_TIMEOUT_MS: Math.max(1000, Number(process.env.XAI_TIMEOUT_MS) || 90000),
+  XAI_MAX_RETRIES: Math.max(0, Number(process.env.XAI_MAX_RETRIES) || 2),
+  XAI_STORE: process.env.XAI_STORE === "true",
+
+  // Instagram API with Unified Login: Facebook authentication, system-user token.
+  // Calls go to graph.facebook.com. /me is the system user, not the Instagram account.
+  // Default version is the latest Graph API version published by Meta on 2026-11-10.
+  // https://developers.facebook.com/docs/graph-api/guides/versioning/
+  META_APP_ID: process.env.META_APP_ID || "",
+  META_APP_SECRET: process.env.META_APP_SECRET || "",
+  INSTAGRAM_ACCESS_TOKEN: process.env.INSTAGRAM_ACCESS_TOKEN || "",
+  INSTAGRAM_BUSINESS_ACCOUNT_ID: process.env.INSTAGRAM_BUSINESS_ACCOUNT_ID || "",
+  INSTAGRAM_USERNAME: (process.env.INSTAGRAM_USERNAME || "wearkora.in").replace(/^@/, ""),
+  FACEBOOK_PAGE_ID: process.env.FACEBOOK_PAGE_ID || "",
+  META_GRAPH_API_VERSION: process.env.META_GRAPH_API_VERSION || "v27.0",
+  META_GRAPH_HOST: "https://graph.facebook.com",
+  MEDIA_PUBLIC_BASE_URL: (process.env.MEDIA_PUBLIC_BASE_URL || "").replace(/\/+$/, ""),
+  META_APPSECRET_PROOF: process.env.META_APPSECRET_PROOF === "true",
+  PUBLISH_ENABLED: process.env.PUBLISH_ENABLED === "true",
+  COMMENTS_WRITE_ENABLED: process.env.COMMENTS_WRITE_ENABLED === "true",
+  MESSAGING_ENABLED: process.env.MESSAGING_ENABLED === "true",
 
   // Job Revenue Engine
   JOB_AUTOMATION_ENABLED: process.env.JOB_AUTOMATION_ENABLED === "true",
@@ -146,7 +218,10 @@ const CONFIG = {
   // Dynamic reference to knowledge engine
   get knowledge() {
     return require("../src/knowledge/knowledge-engine");
-  }
+  },
+
+  duplicateEnvironmentKeys,
+  findDuplicateEnvKeys
 };
 
 module.exports = CONFIG;

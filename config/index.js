@@ -134,8 +134,6 @@ const CONFIG = {
   INSTAGRAM_BUSINESS_ACCOUNT_ID: process.env.INSTAGRAM_BUSINESS_ACCOUNT_ID || "",
   INSTAGRAM_USERNAME: (process.env.INSTAGRAM_USERNAME || "wearkora.in").replace(/^@/, ""),
   FACEBOOK_PAGE_ID: process.env.FACEBOOK_PAGE_ID || "",
-  META_GRAPH_API_VERSION: process.env.META_GRAPH_API_VERSION || "v27.0",
-  META_GRAPH_HOST: "https://graph.facebook.com",
   MEDIA_PUBLIC_BASE_URL: (process.env.MEDIA_PUBLIC_BASE_URL || "").replace(/\/+$/, ""),
   META_APPSECRET_PROOF: process.env.META_APPSECRET_PROOF === "true",
   PUBLISH_ENABLED: process.env.PUBLISH_ENABLED === "true",
@@ -221,8 +219,14 @@ const CONFIG = {
   // ============================================================
   META_ACCESS_TOKEN: process.env.META_ACCESS_TOKEN || process.env.IG_ACCESS_TOKEN || "",
   IG_USER_ID: process.env.IG_USER_ID || process.env.INSTAGRAM_BUSINESS_ACCOUNT_ID || "",
-  META_GRAPH_API_VERSION: process.env.META_GRAPH_API_VERSION || "v22.0",
-  META_GRAPH_HOST: process.env.META_GRAPH_HOST || "graph.facebook.com",
+  // Keep a single Graph host/version for Phase 1 + Graph media publisher.
+  // Host includes scheme for status reporting; graph-client strips it.
+  META_GRAPH_API_VERSION: process.env.META_GRAPH_API_VERSION || "v27.0",
+  META_GRAPH_HOST: (() => {
+    const raw = String(process.env.META_GRAPH_HOST || "graph.facebook.com").trim();
+    if (!raw) return "https://graph.facebook.com";
+    return /^https?:\/\//i.test(raw) ? raw.replace(/\/+$/, "") : `https://${raw.replace(/\/+$/, "")}`;
+  })(),
   META_RUPLOAD_HOST: process.env.META_RUPLOAD_HOST || "rupload.facebook.com",
   IG_MEDIA_ROOT: process.env.IG_MEDIA_ROOT || path.resolve(ROOT_DIR, "media"),
   IG_CONTENT_DIR: process.env.IG_CONTENT_DIR || path.resolve(ROOT_DIR, "media", "content"),

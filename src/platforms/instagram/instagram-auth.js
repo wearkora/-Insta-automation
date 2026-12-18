@@ -1,4 +1,5 @@
 /**
+ * Retired browser login check. instagram-agent.js does not use this module.
  * src/platforms/instagram/instagram-auth.js
  * Verifies that the existing Brave session is authenticated on Instagram.
  * Does NOT automate login, does NOT ask for passwords, does NOT save credentials.

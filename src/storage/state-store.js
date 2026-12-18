@@ -515,6 +515,28 @@ class StateStore {
     return record;
   }
 
+  upsertInstagramConcepts(concepts) {
+    if (!this.state.instagramConcepts || typeof this.state.instagramConcepts !== "object") {
+      this.state.instagramConcepts = {};
+    }
+    for (const concept of concepts || []) {
+      if (!concept || !concept.id) continue;
+      const existing = this.state.instagramConcepts[concept.id];
+      if (!existing) {
+        this.state.instagramConcepts[concept.id] = concept;
+        continue;
+      }
+      this.state.instagramConcepts[concept.id] = {
+        ...concept,
+        status: existing.status === "tested" ? "tested" : concept.status,
+        testedAt: existing.testedAt || concept.testedAt || null,
+        result: existing.result || concept.result || null
+      };
+    }
+    this.saveState();
+    return this.state.instagramConcepts;
+  }
+
   // --- ACTION AUDIT & LOGGING ---
   recordAction(type, targetId, details = {}) {
     const actionId = `${Date.now()}_${crypto.randomBytes(3).toString("hex")}`;

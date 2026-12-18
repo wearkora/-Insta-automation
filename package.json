@@ -7,7 +7,14 @@
     "meta-automation": "./threads-agent.js"
   },
   "scripts": {
-    "test": "node tests/suite.js && node tests/cross-platform-audit.js && node tests/job-engine-audit.js && node tests/desktop-runner.test.js && node tests/autopilot-modes.test.js",
+    "test": "node tests/suite.js && node tests/cross-platform-audit.js && node tests/job-engine-audit.js && node tests/desktop-runner.test.js && node tests/autopilot-modes.test.js && node tests/instagram-phase1.test.js",
+    "test:instagram": "node tests/instagram-phase1.test.js",
+    "instagram:status": "node --env-file=.env instagram-agent.js status",
+    "instagram:auth": "node --env-file=.env instagram-agent.js auth",
+    "instagram:scan": "node --env-file=.env instagram-agent.js scan",
+    "instagram:insights": "node --env-file=.env instagram-agent.js insights",
+    "instagram:report": "node --env-file=.env instagram-agent.js report",
+    "instagram:weekly": "node --env-file=.env instagram-agent.js weekly",
     "e2e:browser": "node tests/browser-e2e.js",
     "onboard": "node threads-agent.js onboard",
     "configure": "node threads-agent.js onboard",
@@ -37,7 +44,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sunmughan/meta-automation.git"
+    "url": "git+https://github.com/wearkora/-Insta-automation.git"
   },
   "keywords": [
     "agentic-automation",
@@ -58,9 +65,9 @@
   "author": "Sunmughan Swamy <contact@codeair.tech> (https://www.codeair.tech)",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/sunmughan/meta-automation/issues"
+    "url": "https://github.com/wearkora/-Insta-automation/issues"
   },
-  "homepage": "https://github.com/sunmughan/meta-automation#readme",
+  "homepage": "https://github.com/wearkora/-Insta-automation#readme",
   "type": "commonjs",
   "dependencies": {
     "pdf-parse": "^1.1.1",

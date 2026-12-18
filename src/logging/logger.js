@@ -67,27 +67,32 @@ class Logger {
 
   info(message, meta = {}) {
     const entry = this.formatMessage("INFO", message, meta);
-    console.log(`[${entry.timestamp}] \x1b[36mINFO\x1b[0m: ${message}`, Object.keys(meta).length ? sanitize(meta) : "");
+    // Single console argument — avoid util.format interpreting % in message.
+    const suffix = Object.keys(meta).length ? ` ${JSON.stringify(sanitize(meta))}` : "";
+    console.log(`[${entry.timestamp}] \x1b[36mINFO\x1b[0m: ${message}${suffix}`);
     writeToFile(LOG_FILE, entry);
   }
 
   warn(message, meta = {}) {
     const entry = this.formatMessage("WARN", message, meta);
-    console.warn(`[${entry.timestamp}] \x1b[33mWARN\x1b[0m: ${message}`, Object.keys(meta).length ? sanitize(meta) : "");
+    const suffix = Object.keys(meta).length ? ` ${JSON.stringify(sanitize(meta))}` : "";
+    console.warn(`[${entry.timestamp}] \x1b[33mWARN\x1b[0m: ${message}${suffix}`);
     writeToFile(LOG_FILE, entry);
   }
 
   error(message, error = null, meta = {}) {
     const errObj = error ? { error_message: error.message, stack: error.stack } : {};
     const entry = this.formatMessage("ERROR", message, { ...errObj, ...meta });
-    console.error(`[${entry.timestamp}] \x1b[31mERROR\x1b[0m: ${message}`, error ? error.message : "");
+    const suffix = error ? ` ${error.message || ""}` : "";
+    console.error(`[${entry.timestamp}] \x1b[31mERROR\x1b[0m: ${message}${suffix}`);
     writeToFile(LOG_FILE, entry);
   }
 
   debug(message, meta = {}) {
     if (process.env.DEBUG === "true") {
       const entry = this.formatMessage("DEBUG", message, meta);
-      console.log(`[${entry.timestamp}] \x1b[90mDEBUG\x1b[0m: ${message}`, Object.keys(meta).length ? meta : "");
+      const suffix = Object.keys(meta).length ? ` ${JSON.stringify(sanitize(meta))}` : "";
+      console.log(`[${entry.timestamp}] \x1b[90mDEBUG\x1b[0m: ${message}${suffix}`);
       writeToFile(LOG_FILE, entry);
     }
   }
@@ -101,7 +106,8 @@ class Logger {
       target,
       details: sanitize(details)
     };
-    console.log(`\x1b[35m[AUDIT]\x1b[0m ${action} -> ${target}`, sanitize(details).status || "");
+    const status = sanitize(details).status || "";
+    console.log(`\x1b[35m[AUDIT]\x1b[0m ${action} -> ${target}${status ? ` ${status}` : ""}`);
     writeToFile(AUDIT_FILE, entry);
     writeToFile(LOG_FILE, { level: "AUDIT", message: `${action} on ${target}`, meta: entry });
   }
